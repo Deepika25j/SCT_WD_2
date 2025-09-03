@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #121212;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .calculator {
+      width: 320px;
+      background: #1e1e1e;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,.5);
+      text-align: center;
+    }
+    h2 {
+      margin: 0 0 15px;
+      color: #0ff;
+      font-size: 1.5em;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .display {
+      background: #000;
+      color: #0ff;
+      font-size: 2em;
+      padding: 15px;
+      text-align: right;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    button {
+      padding: 18px;
+      font-size: 1.2em;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #333;
+      color: white;
+      transition: background .2s;
+    }
+    button:hover { background: #444; }
+    .op { background: #6a0dad; }
+    .equal { background: #0d7377; grid-column: span 2; }
+    .clear { background: #d62828; }
+    .zero { grid-column: span 2; }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <h2>Calculator</h2>   <!-- 🔹 Heading added here -->
+    <div id="display" class="display">0</div>
+    <div class="keys">
+      <button class="clear" data-action="clear">C</button>
+      <button data-action="backspace">⌫</button>
+      <button data-value="%">%</button>
+      <button class="op" data-value="/">÷</button>
+
+      <button data-value="7">7</button>
+      <button data-value="8">8</button>
+      <button data-value="9">9</button>
+      <button class="op" data-value="*">×</button>
+
+      <button data-value="4">4</button>
+      <button data-value="5">5</button>
+      <button data-value="6">6</button>
+      <button class="op" data-value="-">−</button>
+
+      <button data-value="1">1</button>
+      <button data-value="2">2</button>
+      <button data-value="3">3</button>
+      <button class="op" data-value="+">+</button>
+
+      <button class="zero" data-value="0">0</button>
+      <button data-value=".">.</button>
+      <button class="equal" data-action="equals">=</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById("display");
+    let input = "0";
+
+    function updateDisplay() {
+      display.textContent = input;
+    }
+
+    function clearAll() {
+      input = "0";
+      updateDisplay();
+    }
+
+    function backspace() {
+      input = input.length > 1 ? input.slice(0, -1) : "0";
+      updateDisplay();
+    }
+
+    function insert(value) {
+      if (input === "0" && value !== ".") {
+        input = value;
+      } else {
+        input += value;
+      }
+      updateDisplay();
+    }
+
+    function calculate() {
+      try {
+        let expr = input.replace(/÷/g, "/").replace(/×/g, "*");
+        let result = eval(expr);
+        if (!isFinite(result)) throw "Math Error";
+        input = result.toString();
+      } catch {
+        input = "Math Error";
+      }
+      updateDisplay();
+    }
+
+    document.querySelector(".keys").addEventListener("click", e => {
+      if (!e.target.matches("button")) return;
+      const value = e.target.dataset.value;
+      const action = e.target.dataset.action;
+
+      if (value) insert(value);
+      else if (action === "clear") clearAll();
+      else if (action === "backspace") backspace();
+      else if (action === "equals") calculate();
+    });
+
+    // Keyboard support
+    document.addEventListener("keydown", e => {
+      if (/[0-9.+\-*/%]/.test(e.key)) {
+        insert(e.key);
+      } else if (e.key === "Enter") {
+        calculate();
+      } else if (e.key === "Backspace") {
+        backspace();
+      } else if (e.key === "Escape") {
+        clearAll();
+      }
+    });
+  </script>
+</body>
+</html>
